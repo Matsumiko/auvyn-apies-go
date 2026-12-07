@@ -104,7 +104,7 @@ Aturan:
 - Raw provider tidak dilog.
 - Telegram error yang sama di-log maksimal sekali per 5 menit.
 - Redaksi diterapkan sebelum callback dan notifikasi:
-  - `SN/Ref`, `SN:` (khusus log/Telegram; client pemilik menerima SN);
+  - `SN/Ref`, `SN:` (khusus log; client pemilik dan notifikasi owner menerima SN);
   - `Saldo`, `Sal`, `M-Bal`, `HRG`;
   - `sign`, `memberID`;
   - URL `/trx`.

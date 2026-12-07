@@ -137,7 +137,7 @@ pending ──> success
 Redaksi wajib sebelum log/Telegram/callback:
 
 - `HRG:…@`, `M-Bal:…`, `#Inject…`, `memberID=…`, `sign=…`, URL `/trx?…`
-- **`SN/Ref: …` dan `SN: …`** — tersedia untuk client pemilik di `providerResult.sn`/`raw`; log dan notifikasi Telegram tetap meredaksinya.
+- **`SN/Ref: …` dan `SN: …`** — tersedia untuk client pemilik dan notifikasi transaksi owner; log tetap meredaksinya. Akses grup Telegram harus dibatasi ke owner/admin.
 
 ---
 

@@ -30,3 +30,20 @@ func TestSafeErrHidesBotToken(t *testing.T) {
 		t.Errorf("underlying error lost: %q", got)
 	}
 }
+
+func TestSplitPlainPreservesContent(t *testing.T) {
+	in := strings.Repeat("raw-data-\n", 500)
+	chunks := splitPlain(in, 3800)
+	var out strings.Builder
+	for _, chunk := range chunks {
+		out.WriteString(chunk)
+	}
+	if out.String() != in {
+		t.Fatal("splitPlain lost content")
+	}
+	for _, chunk := range chunks {
+		if len([]rune(chunk)) > 3800 {
+			t.Fatalf("chunk too long: %d", len([]rune(chunk)))
+		}
+	}
+}

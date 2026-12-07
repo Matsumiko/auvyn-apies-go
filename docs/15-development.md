@@ -85,7 +85,7 @@ Jangan mengandalkan `CREATE TABLE IF NOT EXISTS` untuk menambah kolom.
 
 Setiap data yang keluar dari proses (callback, API response, log, Telegram) harus melewati aturan redaksi:
 
-- SN/Ref, SN (khusus log/Telegram; payload client mempertahankan SN);
+- SN/Ref, SN (khusus log; payload client dan notifikasi owner mempertahankan SN);
 - saldo (`Saldo`, `Sal`, `M-Bal`);
 - `HRG`;
 - `sign`;

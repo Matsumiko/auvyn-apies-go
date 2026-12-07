@@ -78,19 +78,20 @@ func (n *Notifier) notifyTrx(category, refID, product, dest string, qty *int64, 
 		"<b>Qty</b>: " + html.EscapeString(qtyText),
 		"<b>Status HTTP</b>: " + strconv.Itoa(statusCode),
 		"<b>Source</b>: auvyn-apies",
-		"",
-		"<b>Raw</b>:",
-		"<pre>" + html.EscapeString(truncate(ipcenter.RedactRaw(raw), 2500)) + "</pre>",
 	}
 	if balance != nil {
 		lines = append(lines, "", fmt.Sprintf("<b>Saldo Tersisa</b>: Rp %s",
 			strconv.FormatInt(balance.Remaining, 10)))
 	}
-	if len(meta) > 0 {
-		lines = append(lines, "", "<b>Meta</b>:",
-			"<pre>"+html.EscapeString(truncate(jsonBlock(meta), 800))+"</pre>")
-	}
 	n.send("trx:"+category, token, chatID, threadID, join(lines))
+	// Owner notifications intentionally carry the complete provider message
+	// and metadata. They are sent as plain text (no HTML escaping/truncation)
+	// and split into Telegram-sized messages when needed. Logs remain redacted.
+	n.sendPlainParts("trx:"+category+":raw", token, chatID, threadID, "📄 RAW PROVIDER", raw)
+	if len(meta) > 0 {
+		n.sendPlainParts("trx:"+category+":meta", token, chatID, threadID,
+			"🧾 META", jsonBlock(meta))
+	}
 }
 
 func (n *Notifier) NotifyLowBalance(balance *ipcenter.Balance) {
@@ -198,14 +199,24 @@ func (n *Notifier) checkChat(ctx context.Context, category, token, chatID string
 // component, keeping the final message below Telegram's 4096-character limit
 // without cutting HTML tags.
 func (n *Notifier) send(key, token, chatID string, threadID int64, text string) {
+	n.sendMode(key, token, chatID, threadID, text, "HTML")
+}
+
+func (n *Notifier) sendPlain(key, token, chatID string, threadID int64, text string) {
+	n.sendMode(key, token, chatID, threadID, text, "")
+}
+
+func (n *Notifier) sendMode(key, token, chatID string, threadID int64, text, parseMode string) {
 	if token == "" || chatID == "" {
 		return
 	}
 	payload := map[string]any{
 		"chat_id":                  chatID,
 		"text":                     text,
-		"parse_mode":               "HTML",
 		"disable_web_page_preview": true,
+	}
+	if parseMode != "" {
+		payload["parse_mode"] = parseMode
 	}
 	if threadID > 0 {
 		payload["message_thread_id"] = threadID
@@ -282,6 +293,36 @@ func join(lines []string) string {
 		b.WriteString(l)
 	}
 	return b.String()
+}
+
+func (n *Notifier) sendPlainParts(key, token, chatID string, threadID int64, title, body string) {
+	if body == "" {
+		return
+	}
+	chunks := splitPlain(body, 3800)
+	for i, chunk := range chunks {
+		head := title
+		if len(chunks) > 1 {
+			head += fmt.Sprintf(" (%d/%d)", i+1, len(chunks))
+		}
+		n.sendPlain(fmt.Sprintf("%s:%d", key, i), token, chatID, threadID, head+"\n\n"+chunk)
+	}
+}
+
+func splitPlain(s string, max int) []string {
+	if max < 1 {
+		max = 1
+	}
+	runes := []rune(s)
+	var out []string
+	for len(runes) > max {
+		out = append(out, string(runes[:max]))
+		runes = runes[max:]
+	}
+	if len(runes) > 0 {
+		out = append(out, string(runes))
+	}
+	return out
 }
 
 func jsonBlock(v any) string {

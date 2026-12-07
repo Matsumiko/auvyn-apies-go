@@ -17,7 +17,7 @@ Dokumen pengikat:
 | `/report` terbuka untuk siapa pun | allowlist IP + `refID` acak + pencocokan tujuan |
 | `invoice.paid` bisa terkirim 2× | `events.dedupe_key UNIQUE` + outbox |
 | Callback fire-and-forget, tanpa retry | retry berjenjang + dead-letter + alert |
-| SN bocor di log, kredensial di log | SN tersedia untuk client pemilik; log/Telegram meredaksi SN, `M-Bal`, `sign`, URL |
+| SN bocor di log, kredensial di log | SN tersedia untuk client pemilik dan notifikasi owner; log tetap meredaksi SN, `M-Bal`, `sign`, URL |
 | `status=20` + `GAGAL` dianggap sukses | teks `GAGAL` menang |
 | `/api/balance` & `/api/ticket-mbal` tidak mengembalikan nilainya | kontrak respons diperbaiki |
 | `/report` terbuka lewat domain nginx meski port sudah di-allowlist UFW | app menolak start tanpa `REPORT_ALLOW_IPS`/`REPORT_TOKEN` |
@@ -216,7 +216,7 @@ Perintah destruktif wajib `confirm`. Saat start bot memasang command menu dan me
 - Log ditulis ke **stdout** (JSON), bukan file yang tumbuh di disk. systemd/journald yang merotasi — pasang `deploy/journald.conf.d/auvyn-apies.conf` (`SystemMaxUse=500M`).
 - Request access log hanya mencatat path, bukan query string, dan bisa dimatikan dengan `ACCESS_LOG=false`.
 - Tidak ada raw provider/SN/kredensial di log; error `*url.Error` di-strip tanpa URL (token/pin tidak ikut).
-- Telegram: pesan di-escape, dipotong, error “chat not found” dicatat sekali per 5 menit; self-check saat start memverifikasi token/chat.
+- Telegram: notifikasi transaksi mengirim raw provider + meta lengkap ke grup owner (dipecah jika panjang); log tetap diredaksi. Error “chat not found” dicatat sekali per 5 menit; self-check saat start memverifikasi token/chat.
 - `RETENTION_DAYS` menjalankan prune harian: delivery `delivered`/`dead`, event tanpa delivery, dan `provider_reports` lama. **Tabel `transactions` tidak pernah dihapus.**
 - Setelah prune, WAL di-checkpoint agar file `-wal` tidak membengkak.
 

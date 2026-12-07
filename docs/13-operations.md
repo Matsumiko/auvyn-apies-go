@@ -135,6 +135,7 @@ Kategori bot:
 - Isi diredaksi dan dipotong.
 - `TELEGRAM_SELFCHECK=true` memverifikasi `getChat` saat start dan mencatat `telegram chat ok` per kategori.
 - Grup dengan Topics: satu bot dapat dipakai untuk semua kategori, dengan `chat_id` grup yang sama dan `TG_*_THREAD_ID` berbeda per topik. `message_thread_id` dikirim hanya bila nilainya > 0.
+- Notifikasi transaksi mengirim **raw provider dan meta lengkap** ke grup owner, tanpa redaksi/truncate; konten panjang dipecah menjadi beberapa pesan. Log dan audit tetap meredaksi SN/saldo/kredensial.
 - Error yang sama di-log maksimal sekali per 5 menit per key.
 - Jika `TG_SYSTEM_CHAT_ID` salah, alert sistem hilang meski transaksi tetap berjalan.
 
